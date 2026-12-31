@@ -1,28 +1,28 @@
 
 import streamlit as st
+from openai import OpenAIError
+from ai_task_breakdown import generate_task_breakdown
 
-# Configure the application
 st.set_page_config(
     page_title="NeuroFocus",
     layout="centered"
 )
 
-# Application heading
 st.title("NeuroFocus")
 st.subheader("Your AI Task Companion")
 
-st.write("Break overwhelming tasks into smaller, manageable steps.")
-
-# Task input
-task = st.text_area(
-    "What do you need to work on?",
-    placeholder="e.g. Complete my university assignment"
+st.write(
+    "Break overwhelming tasks into smaller, manageable steps."
 )
 
-# Deadline input
+task = st.text_area(
+    "What do you need to work on?",
+    placeholder="e.g. Complete my university assignment",
+    max_chars=1000
+)
+
 deadline = st.date_input("When is your deadline?")
 
-# Personalisation inputs
 st.subheader("Your current capacity")
 
 energy = st.radio(
@@ -39,13 +39,40 @@ available_time = st.selectbox(
     format_func=lambda minutes: f"{minutes} minutes"
 )
 
-# Task breakdown button
+# Privacy notice
+st.caption(
+    "When you request a task breakdown, your task, deadline, "
+    "energy level and available time are sent to OpenAI. "
+    "Please do not include personal or sensitive information."
+)
+
+# Generate AI task breakdown
 if st.button("Break down my task"):
-    if task.strip():
-        st.success("Task received!")
-        st.write("Your task:", task)
-        st.write("Deadline:", deadline)
-        st.write("Energy level:", energy)
-        st.write("Available time:", available_time, "minutes")
-    else:
+
+    if not task.strip():
         st.warning("Please enter a task first.")
+
+    else:
+        try:
+            with st.spinner("Creating your task breakdown..."):
+
+                breakdown = generate_task_breakdown(
+                    task.strip(),
+                    deadline,
+                    energy,
+                    available_time
+                )
+
+            st.subheader("Your personalised task breakdown")
+            st.markdown(breakdown)
+
+            st.caption(
+                "AI-generated suggestions may not always be accurate. "
+                "Adapt these steps to suit your needs."
+            )
+
+        except (OpenAIError, ValueError):
+            st.error(
+                "Unable to generate your task breakdown right now. "
+                "Please try again later."
+            )
