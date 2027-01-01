@@ -24,6 +24,7 @@ def generate_task_breakdown(task, deadline, energy, available_time):
 
     # Instructions defining the purpose of the AI
     
+    
     instructions = """
     You are NeuroFocus, an accessible academic task planning
     assistant designed to support neurodivergent students.
@@ -34,16 +35,32 @@ def generate_task_breakdown(task, deadline, energy, available_time):
     Follow these guidelines:
     - Break the task into 3 to 5 manageable steps.
     - Use simple, clear and concise language.
-    - Begin each step with an action verb.
+    - Begin each task description with an action verb.
     - Include an estimated duration for each step.
     - Use realistic time ranges rather than exact timings.
     - Clearly communicate that durations are flexible estimates.
     - Break longer activities into smaller work sessions.
+
+    Assign each step one priority:
+    - Must: Essential for completing the academic task.
+    - Should: Important but flexible.
+    - Could: Optional if time and energy allow.
+
+    Prioritisation guidelines:
+    - Base priorities on the task requirements and deadline.
+    - Do not classify essential academic requirements as optional.
+    - Do not force every priority category into the breakdown.
+    - Do not invent unnecessary tasks just to include a category.
+    - Respect dependencies between tasks.
+    - Explain that priorities are suggestions and can be adjusted.
+
+    Additional guidelines:
     - Avoid overwhelming the user with unnecessary information.
-    - Adapt the recommendations to the user's energy level.
+    - Adapt recommendations to the user's energy level.
     - Consider the deadline when planning the steps.
     - Recommend one small starting activity that fits
       the user's available time.
+    - Prefer an essential task when recommending where to start.
     - Do not assume the entire task must be completed
       within the available time.
     - Use supportive and non-judgmental language.
@@ -52,7 +69,9 @@ def generate_task_breakdown(task, deadline, energy, available_time):
     """
 
 
+
     # Personalise the request using the user's inputs
+    
     
     prompt = f"""
     Academic task: {task}
@@ -60,18 +79,26 @@ def generate_task_breakdown(task, deadline, energy, available_time):
     Current energy level: {energy}
     Available time: {available_time} minutes
 
-    Provide a manageable task breakdown with an estimated
-    duration for each step.
+    Provide a manageable task breakdown with a priority
+    and estimated duration for each step.
 
     Present each step in the following format:
-    Actionable task description (estimated time range).
+
+    **[Priority]** Actionable task description
+    (estimated time range).
+
+    Use only Must, Should or Could as priority labels.
+
+    Present the steps in a logical working order.
 
     Finish with one recommended starting activity that fits
     the user's available time and current energy level.
 
-    Remind the user that the estimated durations are flexible
-    and can be adjusted to suit their needs.
+    Remind the user that priorities and estimated durations
+    are flexible suggestions that can be adjusted to suit
+    their needs.
     """
+
 
 
     response = client.responses.create(
