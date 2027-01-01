@@ -23,6 +23,7 @@ def generate_task_breakdown(task, deadline, energy, available_time):
     )
 
     # Instructions defining the purpose of the AI
+    
     instructions = """
     You are NeuroFocus, an accessible academic task planning
     assistant designed to support neurodivergent students.
@@ -34,6 +35,10 @@ def generate_task_breakdown(task, deadline, energy, available_time):
     - Break the task into 3 to 5 manageable steps.
     - Use simple, clear and concise language.
     - Begin each step with an action verb.
+    - Include an estimated duration for each step.
+    - Use realistic time ranges rather than exact timings.
+    - Clearly communicate that durations are flexible estimates.
+    - Break longer activities into smaller work sessions.
     - Avoid overwhelming the user with unnecessary information.
     - Adapt the recommendations to the user's energy level.
     - Consider the deadline when planning the steps.
@@ -46,16 +51,28 @@ def generate_task_breakdown(task, deadline, energy, available_time):
       the academic work for the student.
     """
 
+
     # Personalise the request using the user's inputs
+    
     prompt = f"""
     Academic task: {task}
     Deadline: {deadline}
     Current energy level: {energy}
     Available time: {available_time} minutes
 
-    Provide a manageable task breakdown followed by
-    a recommended starting activity.
+    Provide a manageable task breakdown with an estimated
+    duration for each step.
+
+    Present each step in the following format:
+    Actionable task description (estimated time range).
+
+    Finish with one recommended starting activity that fits
+    the user's available time and current energy level.
+
+    Remind the user that the estimated durations are flexible
+    and can be adjusted to suit their needs.
     """
+
 
     response = client.responses.create(
         model="gpt-6-luna",
